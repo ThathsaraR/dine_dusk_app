@@ -1,65 +1,129 @@
-import Image from "next/image";
+"use client";
+
+import Link from "next/link";
+import { FaUserAlt, FaTools, FaArrowRight } from "react-icons/fa";
+import { MdKitchen } from "react-icons/md";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <main style={{
+      minHeight: "100vh",
+      display: "flex",
+      flexDirection: "column",
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#111827",
+      color: "white",
+      padding: "1.5rem",
+      fontFamily: "system-ui, sans-serif"
+    }}>
+      {/* Logo */}
+      <img
+        src="/logo.jpg"
+        alt="Dine x Dusk"
+        style={{
+          width: "120px",
+          height: "120px",
+          borderRadius: "50%",
+          objectFit: "cover",
+          marginBottom: "1.5rem",
+          boxShadow: "0 0 40px rgba(249,115,22,0.3)",
+          border: "3px solid #f97316"
+        }}
+      />
+
+      <h1 style={{ fontSize: "clamp(1.5rem, 5vw, 2.5rem)", fontWeight: "800", marginBottom: "0.5rem", textAlign: "center" }}>
+        Dine & Dusk
+      </h1>
+      <p style={{ color: "#6b7280", marginBottom: "3rem", textAlign: "center", fontSize: "1rem" }}>
+        Smart ordering & table management
+      </p>
+
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
+        gap: "1rem",
+        width: "100%",
+        maxWidth: "800px"
+      }}>
+        {[
+          {
+            href: "/customer",
+            icon: <FaUserAlt size={28} color="#f97316" />,
+            title: "Customer",
+            desc: "Browse menu & place orders",
+            color: "#f97316",
+            shadow: "rgba(249,115,22,0.3)"
+          },
+          {
+            href: "/kitchen",
+            icon: <MdKitchen size={32} color="#2563eb" />,
+            title: "Kitchen",
+            desc: "View & manage incoming orders",
+            color: "#2563eb",
+            shadow: "rgba(37,99,235,0.3)"
+          },
+          {
+            href: "/admin",
+            icon: <FaTools size={28} color="#9333ea" />,
+            title: "Admin",
+            desc: "Manage menu, tables & orders",
+            color: "#9333ea",
+            shadow: "rgba(147,51,234,0.3)"
+          },
+        ].map((portal) => (
+          <Link key={portal.href} href={portal.href} style={{ textDecoration: "none" }}>
+            <div style={{
+              backgroundColor: "#1f2937",
+              border: `1px solid ${portal.color}40`,
+              padding: "2rem 1.5rem",
+              borderRadius: "1.25rem",
+              textAlign: "center",
+              cursor: "pointer",
+              transition: "transform 0.2s",
+              boxShadow: `0 4px 24px ${portal.shadow}`,
+            }}
+              onMouseEnter={(e) => (e.currentTarget.style.transform = "translateY(-4px)")}
+              onMouseLeave={(e) => (e.currentTarget.style.transform = "translateY(0)")}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+              <div style={{
+                width: "64px", height: "64px",
+                backgroundColor: `${portal.color}20`,
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                margin: "0 auto 1rem"
+              }}>
+                {portal.icon}
+              </div>
+              <h2 style={{ fontSize: "1.25rem", fontWeight: "700", color: "white", marginBottom: "0.4rem" }}>
+                {portal.title}
+              </h2>
+              <p style={{ color: "#6b7280", fontSize: "0.875rem" }}>{portal.desc}</p>
+              <div style={{
+                marginTop: "1.25rem",
+                backgroundColor: portal.color,
+                color: "white",
+                padding: "0.5rem 1.5rem",
+                borderRadius: "2rem",
+                fontSize: "0.875rem",
+                fontWeight: "600",
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "0.5rem"
+              }}>
+                Open <FaArrowRight size={12} />
+              </div>
+            </div>
+          </Link>
+        ))}
+      </div>
+
+
+      <p style={{ color: "#374151", fontSize: "0.75rem", marginTop: "3rem" }}>
+        Dine & Dusk v1.0
+      </p>
+    </main>
   );
 }

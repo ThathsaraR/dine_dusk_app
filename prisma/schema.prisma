@@ -1,0 +1,150 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─── Menu ────────────────────────────────────────────────────────────────────
+
+model Category {
+  id          Int        @id @default(autoincrement())
+  name        String     @unique
+  slug  String  @unique @default("")          // NEW – URL-friendly key e.g. "starters"
+  description String?                     // NEW – shown under category title
+  image       String?                     // NEW – category banner/icon URL
+  sortOrder   Int        @default(0)      // NEW – controls display order
+  isActive    Boolean    @default(true)   // NEW – hide a category without deleting
+  menuItems   MenuItem[]
+}
+
+model MenuItem {
+  id          Int               @id @default(autoincrement())
+  name        String
+  description String?
+  price       Float                       // base price (used when hasPortion = false)
+  image       String?
+  isAvailable Boolean           @default(true)
+  categoryId  Int
+  category    Category          @relation(fields: [categoryId], references: [id])
+  hasPortion  Boolean           @default(false)  // NEW – true = use portions table for price
+  sortOrder   Int               @default(0)      // NEW – controls display order
+  portions    MenuItemPortion[]                  // NEW – size variants
+  orderItems  OrderItem[]
+}
+
+// NEW – size variants per menu item (Half/Full, Small/Large, 6pc/12pc …)
+model MenuItemPortion {
+  id         Int         @id @default(autoincrement())
+  menuItemId Int
+  menuItem   MenuItem    @relation(fields: [menuItemId], references: [id], onDelete: Cascade)
+  label      String      // e.g. "Half", "Full", "Small", "Large"
+  price      Float
+  sortOrder  Int         @default(0)
+  orderItems OrderItem[]
+}
+
+// ─── Tables ──────────────────────────────────────────────────────────────────
+
+model Table {
+  id          Int          @id @default(autoincrement())
+  tableNo     Int          @unique
+  status      String       @default("available")
+  orders      Order[]
+  waiterCalls WaiterCall[]
+}
+
+// ─── Orders ──────────────────────────────────────────────────────────────────
+
+model Order {
+  id          Int              @id @default(autoincrement())
+  tableId     Int?
+  customer    String?
+  status      String           @default("pending")
+  total       Float            @default(0)
+  type        String           @default("dine-in")
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  table       Table?           @relation(fields: [tableId], references: [id])
+  items       OrderItem[]
+  takeaway    TakeawayDetail?  // NEW
+  bill        Bill?            // NEW
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id         Int              @id @default(autoincrement())
+  orderId    Int
+  menuItemId Int
+  portionId  Int?                          // NEW – null when item has no portions
+  quantity   Int
+  price      Float                         // snapshot of price at time of order
+  notes      String?
+  order      Order            @relation(fields: [orderId], references: [id])
+  menuItem   MenuItem         @relation(fields: [menuItemId], references: [id])
+  portion    MenuItemPortion? @relation(fields: [portionId], references: [id])  // NEW
+}
+
+// ─── Users ───────────────────────────────────────────────────────────────────
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("waiter")
+  createdAt DateTime @default(now())
+}
+
+// ─── Waiter Calls ────────────────────────────────────────────────────────────
+
+model WaiterCall {
+  id        Int      @id @default(autoincrement())
+  tableId   Int
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  table     Table    @relation(fields: [tableId], references: [id])
+}
+
+// NEW — takeaway customer details
+model TakeawayDetail {
+  id        Int      @id @default(autoincrement())
+  orderId   Int      @unique
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  name      String
+  phone     String
+  address   String
+  createdAt DateTime @default(now())
+
+  @@map("takeaway_details")
+}
+
+// NEW — bill per order
+model Bill {
+  id          Int      @id @default(autoincrement())
+  orderId     Int      @unique
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  billNumber  String   @unique   // e.g. "BILL-0042"
+  subtotal    Float
+  tax         Float    @default(0)
+  total       Float
+  paidAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  @@map("bills")
+}
+
+// NEW — web push subscriptions for takeaway notifications
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  orderId   Int?
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@map("push_subscriptions")
+}
